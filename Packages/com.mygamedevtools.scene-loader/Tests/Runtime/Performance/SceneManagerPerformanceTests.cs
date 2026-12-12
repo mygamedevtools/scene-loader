@@ -27,6 +27,9 @@ namespace MyGameDevTools.SceneLoading.Tests.Performance
     /// subtracts it, and a cold first scene load costs several extra frames.
     /// </remarks>
     [Explicit("Allocation figures are for deliberate comparison runs, not every pull request.")]
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class SceneManagerPerformanceTests : SceneTestBase
     {
         static readonly SceneRef _targetScene = SceneBuilder.SceneNames[1];

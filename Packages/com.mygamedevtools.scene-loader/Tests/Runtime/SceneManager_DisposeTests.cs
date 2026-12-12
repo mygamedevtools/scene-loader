@@ -9,6 +9,9 @@ namespace MyGameDevTools.SceneLoading.Tests
     /// Disposing a manager cancels everything in flight, without any token having to be threaded
     /// through the calls that started it.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class SceneManager_DisposeTests : SceneTestBase
     {
         // Note: These functions must create new Scene Managers to correctly test the dispose flow

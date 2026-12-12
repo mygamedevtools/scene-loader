@@ -25,6 +25,10 @@ namespace MyGameDevTools.SceneLoading
     /// so that is diagnosable rather than mysterious. The first addressable-by-string resolution
     /// also pays catalog-initialisation latency; later ones hit the cache.
     /// </summary>
+    // ResetStatics already resets these by hand, on every supported version.
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class SceneRefResolver
     {
         // Name and path to build index, built once per session.

@@ -11,7 +11,7 @@ namespace MyGameDevTools.SceneLoading
     /// </summary>
     /// <remarks>
     /// Only the two-argument <c>LoadSceneAsync(key, LoadSceneMode)</c> overload is used: the CI
-    /// matrix resolves Addressables 1.19.19, 2.8.0 and 2.9.1 behind a single
+    /// matrix resolves Addressables 1.19.19, 2.8.0 and 4.2.0 behind a single
     /// <c>ENABLE_ADDRESSABLES</c> define that does not distinguish them. Anything newer —
     /// <c>SceneReleaseMode</c> in particular — needs its own version define first.
     /// </remarks>

@@ -10,6 +10,10 @@ namespace MyGameDevTools.SceneLoading
     /// not say. Historically the buggiest part of the package — 3.0.1 was a linking fix — so
     /// every step narrates itself at <see cref="SceneLogLevel.Verbose"/>.
     /// </summary>
+    // ResetStatics already resets these by hand, on every supported version.
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class SceneLinker
     {
         // Scratch buffers, reused across operations. Linking runs synchronously start to finish,

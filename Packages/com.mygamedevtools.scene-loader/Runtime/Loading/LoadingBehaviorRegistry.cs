@@ -13,6 +13,10 @@ namespace MyGameDevTools.SceneLoading
     /// move between scenes after it registers — a prefab loading screen is instantiated in one
     /// scene and adopted into another, which no cached key survives.
     /// </remarks>
+    // ResetStatics already resets these by hand, on every supported version.
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class LoadingBehaviorRegistry
     {
         static List<LoadingBehavior> _behaviors;

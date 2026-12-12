@@ -89,6 +89,7 @@ namespace MyGameDevTools.SceneLoading.Tests
         {
             public bool Bound;
             public int BindCount;
+            [System.NonSerialized]
             public LoadingProgress BoundProgress;
 
             bool _awoke;
