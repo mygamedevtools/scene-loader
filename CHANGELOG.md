@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.1](https://github.com/mygamedevtools/scene-loader/compare/5.2.0...5.2.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* support Unity 6.7 ([#122](https://github.com/mygamedevtools/scene-loader/issues/122)) ([94bbe64](https://github.com/mygamedevtools/scene-loader/commit/94bbe6436e75c3cba98da174a429ea131fac5882))
+
 # [5.2.0](https://github.com/mygamedevtools/scene-loader/compare/5.1.2...5.2.0) (2026-11-21)
 
 
