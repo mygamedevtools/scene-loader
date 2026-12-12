@@ -8,6 +8,10 @@ namespace MyGameDevTools.SceneLoading
     /// Picks the backend for a resolved reference kind — once per scene, at the start of an
     /// operation, rather than at every call site.
     /// </summary>
+    // ResetStatics already resets these by hand, on every supported version.
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class SceneBackendRegistry
     {
         static List<ISceneBackend> _backends;

@@ -8,6 +8,10 @@ namespace MyGameDevTools.SceneLoading
     /// </summary>
     // `partial` because Unity 6.5's [OnExitingPlayMode] source generator requires it on any
     // type declaring a lifecycle method — the same reason MySceneManager carries it.
+    // ResetStatics already resets these by hand, on every supported version.
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class SceneManagerLog
     {
         /// <summary>

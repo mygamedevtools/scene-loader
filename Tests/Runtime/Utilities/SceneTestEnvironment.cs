@@ -17,6 +17,9 @@ using UnityEngine.AddressableAssets;
 
 namespace MyGameDevTools.SceneLoading.Tests
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class SceneTestEnvironment : IPrebuildSetup, IPostBuildCleanup
     {
         public const string ScenePathBase = "Assets/_test";

@@ -10,6 +10,9 @@ using UnityEngine.TestTools;
 
 namespace MyGameDevTools.SceneLoading.Tests
 {
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public partial class SceneManagerTests : SceneTestBase
     {
         // `default` is how "no loading scene" is spelled now that the parameter is a value type.
