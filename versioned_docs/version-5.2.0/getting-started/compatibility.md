@@ -7,12 +7,13 @@ description: Packages compatible with My Scene Manager.
 
 ## Unity Version
 
-The minimum supported Unity Version is `6000.0` (Unity 6).
+The minimum supported Unity Version is `6000.0` (Unity 6). The package is tested on the Unity 6.0, 6.3 and 6.7 LTS releases.
 
 :::info[Package Signing]
 Release tarballs are signed with [UPM package signing](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-signature.html), which the **Package Manager** verifies from `6000.3` (Unity 6.3) onwards.
 Earlier Unity versions simply ignore the signature.
-Check the [installation guide](./installation.mdx) to see which installation methods are signed.
+Unity 6.7 also blocks packages from other organizations by default, so some installation methods need a project setting changed first.
+Check the [installation guide](./installation.mdx) to see which installation methods are signed, and how to allow them in Unity 6.7.
 :::
 
 ## Packages

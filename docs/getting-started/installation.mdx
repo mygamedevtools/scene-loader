@@ -21,6 +21,21 @@ Releases are signed with [UPM package signing](https://docs.unity3d.com/6000.3/D
 
 Releases published before signing was introduced (`4.1.1` and earlier) are unsigned.
 
+:::warning[Unity 6.7]
+By default, **Unity 6.7** only accepts packages from Unity, the Asset Store and your own organizations. The **Package Manager** blocks the **OpenUPM** and **Tarball** methods, even though both are signed. To allow them:
+
+1. Open `Edit/Project Settings/Package Manager`.
+2. Under `Security`, enable `Advanced`.
+3. Set `Allow packages that have` to `Valid Signatures`.
+4. Click `Apply`.
+
+Unity still warns you that the package comes from another organization. Select `Install Anyway` to continue.
+
+With `openupm-cli`, the package installs either way, but Unity logs that your security settings don't allow it until you change this setting.
+
+The **Git** and **Asset Store** methods work without changing this setting. See Unity's [package security settings](https://docs.unity.com/en-us/engine/6000.7/manual/packages-list/upm-signature-lp/upm-pkg-sec-settings) for details.
+:::
+
 <Tabs defaultValue={(() => {
           if (typeof window !== "undefined") {
               const hash = window.location.hash.replace("#", "").toLowerCase();
