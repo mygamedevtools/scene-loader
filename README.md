@@ -116,6 +116,9 @@ Check the full installation guide in the [documentation](https://scene-loader.my
 4. Paste `https://github.com/mygamedevtools/scene-loader.git#upm` into url.
 5. Click `Add`.
 
+> [!IMPORTANT]
+> Unity 6.7 only accepts packages from Unity, the Asset Store and your own organizations by default, so the Package Manager window blocks the OpenUPM and tarball installs above, even though both are signed. To allow them, open the `Package Manager` page of the project settings, enable `Advanced` under `Security`, set `Allow packages that have` to `Valid Signatures`, and click `Apply`.
+
 ## 🤖 AI Agent Skills
 
 The package ships AI Skills: instructions that teach AI agents how to use it correctly, in the `SKILL.md` format most agents read. They live in `Packages/com.mygamedevtools.scene-loader/AIAssistantSkills/`.
