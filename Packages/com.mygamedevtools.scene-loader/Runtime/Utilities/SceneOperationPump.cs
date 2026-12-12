@@ -14,6 +14,10 @@ namespace MyGameDevTools.SceneLoading
     /// Running on the player loop is also what makes <see cref="SceneOperationAwaiter"/> honest:
     /// continuations resume on the main thread because that is where the pump ticks.
     /// </summary>
+    // ResetStatics already resets these by hand, on every supported version.
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static partial class SceneOperationPump
     {
         struct Entry

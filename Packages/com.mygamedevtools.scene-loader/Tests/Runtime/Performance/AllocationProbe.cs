@@ -30,6 +30,9 @@ namespace MyGameDevTools.SceneLoading.Tests.Performance
     /// accumulates for the recorder's lifetime rather than resetting per frame, so a before/after
     /// delta spans any number of frames. The idle floor is ~330 B/frame.
     /// </remarks>
+#if UNITY_6000_5_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public static class AllocationProbe
     {
         const string GcAllocCounter = "GC Allocated In Frame";

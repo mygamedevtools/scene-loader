@@ -24,6 +24,9 @@ using UnityEditor.Rendering.HighDefinition;
 /// and reloads before it imports the materials, so the reload check alone finds nothing to upgrade.
 /// </remarks>
 [InitializeOnLoad]
+#if UNITY_6000_5_OR_NEWER
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
 public static class MaterialPipelineConverter
 {
     const string IgnoredKey = "MyGameDevTools.SceneLoading.Samples.MaterialUpgradeIgnored";

@@ -20,7 +20,12 @@ public static class PackageExporter
         string packagePath = $"Packages/{PackageName}";
         string outputPath = $"{PackageName}.unitypackage";
 
-        Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().FirstOrDefault(a => a.GetName().Name == AssetStoreToolsAssembly);
+#if UNITY_6000_5_OR_NEWER
+        var assemblies = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+#else
+        var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+#endif
+        Assembly assembly = assemblies.FirstOrDefault(a => a.GetName().Name == AssetStoreToolsAssembly);
         if (assembly == null)
             throw new InvalidOperationException($"Could not find the '{AssetStoreToolsAssembly}' assembly. Is com.unity.asset-store-tools still in the project?");
 
