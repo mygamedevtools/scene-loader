@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using Unity.Profiling;
 using UnityEngine.SceneManagement;
@@ -163,9 +164,19 @@ namespace MyGameDevTools.SceneLoading.Tests
 
         // Converting a build index in and reading it back out must not box it. That is a claim the
         // API makes, so it gets asserted rather than assumed.
+        //
+        // The counter resets every frame, so both reads have to happen in the same frame: a yield
+        // between them compares two unrelated frames and hides any boxing. It also covers the whole
+        // Editor, so a sample can include allocations that are not ours. Boxing would add megabytes
+        // to every sample while that noise comes and goes, so the lowest sample is the one to check.
         [UnityTest]
         public IEnumerator SceneRef_RoundTripsWithoutAllocating()
         {
+            const int sampleCount = 5;
+            const int roundTrips = 100_000;
+            const long maxBytes = 2048;
+            const int controlBytes = 1_000_000;
+
             ProfilerRecorder recorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
             if (!recorder.Valid)
             {
@@ -177,16 +188,34 @@ namespace MyGameDevTools.SceneLoading.Tests
             RoundTrip(1000);
             yield return null;
 
-            long before = recorder.CurrentValue;
-            RoundTrip(100_000);
-            yield return null;
-            long allocated = recorder.CurrentValue - before;
+            // A known allocation must show up, or a low reading below would prove nothing.
+            long controlBefore = recorder.CurrentValue;
+            System.GC.KeepAlive(new byte[controlBytes]);
+            long control = recorder.CurrentValue - controlBefore;
+
+            long[] samples = new long[sampleCount];
+            for (int i = 0; i < sampleCount; i++)
+            {
+                yield return null;
+                long before = recorder.CurrentValue;
+                int sink = RoundTrip(roundTrips);
+                samples[i] = recorder.CurrentValue - before;
+
+                // Asserting allocates, so it stays outside the measurement.
+                Assert.NotZero(sink);
+            }
 
             recorder.Dispose();
 
-            Assert.Less(allocated, 2048, $"100,000 SceneRef round-trips allocated {allocated:N0} bytes. Something is boxing.");
+            Assert.GreaterOrEqual(control, controlBytes,
+                $"The counter reported {control:N0} bytes for a {controlBytes:N0} byte allocation, so it cannot detect boxing here.");
 
-            static void RoundTrip(int count)
+            long lowest = samples.Min();
+            Assert.Less(lowest, maxBytes,
+                $"{roundTrips:N0} SceneRef round-trips allocated at least {lowest:N0} bytes in each of {sampleCount} samples " +
+                $"({string.Join(" | ", samples)}). Something is boxing.");
+
+            static int RoundTrip(int count)
             {
                 int sink = 0;
                 for (int i = 0; i < count; i++)
@@ -194,7 +223,7 @@ namespace MyGameDevTools.SceneLoading.Tests
                     SceneRef sceneRef = i % 128;
                     sink += sceneRef.BuildIndex + (sceneRef.Equals((SceneRef)(i % 128)) ? 1 : 0);
                 }
-                Assert.NotZero(sink);
+                return sink;
             }
         }
     }
