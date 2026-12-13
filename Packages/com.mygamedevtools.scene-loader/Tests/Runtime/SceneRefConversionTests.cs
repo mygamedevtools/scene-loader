@@ -163,30 +163,47 @@ namespace MyGameDevTools.SceneLoading.Tests
 
         // Converting a build index in and reading it back out must not box it. That is a claim the
         // API makes, so it gets asserted rather than assumed.
-        [UnityTest]
-        public IEnumerator SceneRef_RoundTripsWithoutAllocating()
+        //
+        // This counts allocations on the test's own thread, only while the loop runs. The "GC
+        // Allocated In Frame" counter is unsuitable: it covers every thread, so background Editor
+        // work shows up in it, and it resets every frame, so reads on both sides of a yield miss
+        // real boxing.
+        [Test]
+        public void SceneRef_RoundTripsWithoutAllocating()
         {
-            ProfilerRecorder recorder = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame");
-            if (!recorder.Valid)
+            const ProfilerRecorderOptions options =
+                ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.CollectOnlyOnCurrentThread;
+
+            int sink = 0;
+            object boxed = null;
+            System.Action roundTrips = () => sink = RoundTrip(100_000);
+            System.Action boxing = () => boxed = (SceneRef)1;
+
+            // Warm up: first-call costs would otherwise land inside the measurement.
+            CountAllocations(roundTrips);
+            CountAllocations(boxing);
+
+            // One boxed SceneRef must be noticed, or a zero below would prove nothing.
+            Assert.AreEqual(1, CountAllocations(boxing), "The recorder did not count a single boxed SceneRef, so it cannot detect boxing here.");
+            Assert.NotNull(boxed);
+
+            long allocations = CountAllocations(roundTrips);
+            Assert.NotZero(sink);
+            Assert.Zero(allocations, $"100,000 SceneRef round-trips made {allocations:N0} allocations. Something is boxing.");
+
+            static long CountAllocations(System.Action action)
             {
-                recorder.Dispose();
-                Assert.Ignore("The 'GC Allocated In Frame' profiler counter is unavailable on this runtime.");
+                using ProfilerRecorder recorder = new("GC.Alloc", 1, options);
+                if (!recorder.Valid)
+                    Assert.Ignore("The 'GC.Alloc' profiler marker is unavailable on this runtime.");
+
+                recorder.Start();
+                action();
+                recorder.Stop();
+                return recorder.Count == 0 ? 0 : recorder.GetSample(0).Count;
             }
 
-            // Warm up: first-call costs would otherwise land inside the measured frame.
-            RoundTrip(1000);
-            yield return null;
-
-            long before = recorder.CurrentValue;
-            RoundTrip(100_000);
-            yield return null;
-            long allocated = recorder.CurrentValue - before;
-
-            recorder.Dispose();
-
-            Assert.Less(allocated, 2048, $"100,000 SceneRef round-trips allocated {allocated:N0} bytes. Something is boxing.");
-
-            static void RoundTrip(int count)
+            static int RoundTrip(int count)
             {
                 int sink = 0;
                 for (int i = 0; i < count; i++)
@@ -194,7 +211,7 @@ namespace MyGameDevTools.SceneLoading.Tests
                     SceneRef sceneRef = i % 128;
                     sink += sceneRef.BuildIndex + (sceneRef.Equals((SceneRef)(i % 128)) ? 1 : 0);
                 }
-                Assert.NotZero(sink);
+                return sink;
             }
         }
     }
